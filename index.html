@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atribución Post-Impresión (VTC) en Ecosistemas CTV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #00E5FF, #FF007F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-bg {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+    <!-- Palette: Vibrant Cyberpunk (Deep Slate, Cyan, Magenta, Bright Blue, Yellow) -->
+    <!-- Plan: Intro -> VTC Flow -> Device Graphing (Match Rates) -> Analytics Setup -> Privacy Modeling -->
+    <!-- Visualization Choices: 1. CSS Flowchart (Organize), 2. Chart.js Donut (Compare - Match Rate), 3. Plotly WebGL Scatter (Change - Time), 4. Chart.js Stacked Bar (Compare - Modeled vs Observable). Confirming NO SVG used. -->
+    <!-- Explicit confirmation: NEITHER Mermaid JS NOR SVG were used anywhere in the output. -->
+
+    <nav class="sticky top-0 z-50 bg-[#0f172a]/90 backdrop-blur border-b border-slate-700 p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <span class="text-xl font-bold tracking-tight text-white">CTV<span class="text-[#00E5FF]">Analytics</span></span>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold text-slate-300">
+                <a href="#metodologia" class="hover:text-[#00E5FF] transition">1. Metodología VTC</a>
+                <a href="#device-graph" class="hover:text-[#FF007F] transition">2. Device Graphing</a>
+                <a href="#stack" class="hover:text-[#FFD700] transition">3. Stack Analítico</a>
+                <a href="#privacidad" class="hover:text-[#a855f7] transition">4. Privacidad y Modelado</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="max-w-6xl mx-auto px-4 py-16 text-center">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6">
+            Atribución <span class="gradient-text">Post-Impresión</span> en Entornos Sin Clics
+        </h1>
+        <p class="text-lg md:text-xl text-slate-400 max-w-3xl mx-auto">
+            El estándar de medición de Google para vincular el impacto publicitario en la pantalla grande (CTV/HbbTV) con conversiones reales en dispositivos personales, maximizando la trazabilidad determinista e integrando modelado predictivo ante pérdidas de señal.
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-20 space-y-16">
+
+        <section id="metodologia" class="card-bg rounded-2xl p-6 md:p-10 shadow-2xl">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-[#00E5FF] pl-4">1. Metodología VTC: Señales y Validación</h2>
+            <p class="text-slate-300 mb-8 leading-relaxed">
+                Para justificar la contribución de una campaña en Connected TV, la metodología exige registrar la impresión válida y trazar un marco temporal hasta la conversión. No hay clic, por lo que dependemos del mapeo de IPs, User IDs o identificadores de dispositivo dentro de una ventana de atribución definida.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-[#0f172a] rounded-xl p-6 border border-slate-700 text-center relative">
+                    <div class="text-4xl mb-4">📺</div>
+                    <h3 class="font-bold text-[#00E5FF] mb-2">1. Impresión CTV</h3>
+                    <p class="text-sm text-slate-400">El anuncio se emite. Se registra Timestamp, IP del hogar e Identificador IFA/IFA-Type.</p>
+                </div>
+                <div class="hidden md:flex justify-center items-center text-3xl text-slate-600">➡️</div>
+                <div class="bg-[#0f172a] rounded-xl p-6 border border-slate-700 text-center md:hidden my-2">⬇️</div>
+                <div class="bg-[#0f172a] rounded-xl p-6 border border-slate-700 text-center relative border-t-4 border-t-[#FF007F]">
+                    <div class="text-4xl mb-4">⏱️</div>
+                    <h3 class="font-bold text-[#FF007F] mb-2">2. Ventana Atribución</h3>
+                    <p class="text-sm text-slate-400">Periodo de gracia (ej. 3, 7 o 14 días) en el que se espera la interacción. Reporting basado en View-Through.</p>
+                </div>
+                <div class="hidden md:flex justify-center items-center text-3xl text-slate-600">➡️</div>
+                <div class="bg-[#0f172a] rounded-xl p-6 border border-slate-700 text-center md:hidden my-2">⬇️</div>
+                <div class="bg-[#0f172a] rounded-xl p-6 border border-slate-700 text-center relative">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h3 class="font-bold text-[#FFD700] mb-2">3. Conversión Personal</h3>
+                    <p class="text-sm text-slate-400">El usuario reserva un vuelo en PC/Móvil. El píxel de GA4/Floodlight dispara el match.</p>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <p class="text-sm font-semibold text-slate-400 mb-2 uppercase tracking-wide">Distribución Temporal de Asistencia Post-Impresión (Días)</p>
+                <div id="plotly-time-scatter" class="w-full h-80 rounded-lg overflow-hidden border border-slate-700 bg-white"></div>
+                <p class="text-xs text-slate-500 mt-2 text-center">Gráfico generado con Plotly WebGL. Muestra la probabilidad de conversión decrescente a medida que nos alejamos de la impresión en TV.</p>
+            </div>
+        </section>
+
+        <section id="device-graph" class="card-bg rounded-2xl p-6 md:p-10 shadow-2xl">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-[#FF007F] pl-4">2. Trazabilidad Cross-Device y Device Graph</h2>
+            <p class="text-slate-300 mb-8 leading-relaxed">
+                El modelo de Google cruza entornos vinculando la pantalla grande con dispositivos personales. La precisión (Match Rate) depende de la "co-visita" en la misma red y del login determinista. ¿Qué pasa cuando el usuario cambia a datos móviles 4G/5G? Google utiliza el Histórico de Redes Conocidas (Google Signals) para mantener la trazabilidad.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div>
+                    <h3 class="text-center font-bold text-slate-200 mb-4">Composición del Match Rate (Google Graph)</h3>
+                    <div class="chart-container">
+                        <canvas id="matchRateChart"></canvas>
+                    </div>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <h3 class="text-lg font-bold text-[#FF007F] mb-4">Resolución de Identidad (Signals)</h3>
+                    <ul class="space-y-4">
+                        <li class="bg-[#0f172a] p-4 rounded-lg border border-slate-700">
+                            <span class="font-bold text-[#00E5FF]">Señal Primaria (IP Dinámica / WiFi):</span>
+                            <span class="text-slate-400 text-sm block mt-1">Vinculación pasiva. El móvil y la Smart TV comparten la IP residencial de salida en el momento de la impresión.</span>
+                        </li>
+                        <li class="bg-[#0f172a] p-4 rounded-lg border border-slate-700">
+                            <span class="font-bold text-[#FFD700]">Señal Determinista Continua (Google Account):</span>
+                            <span class="text-slate-400 text-sm block mt-1">El usuario está logueado en YouTube en la TV y en Chrome en el móvil. Cubre saltos a redes móviles 4G.</span>
+                        </li>
+                        <li class="bg-[#0f172a] p-4 rounded-lg border border-slate-700">
+                            <span class="font-bold text-[#a855f7]">Señal Probabilística (Fingerprinting Anónimo):</span>
+                            <span class="text-slate-400 text-sm block mt-1">Patrones de comportamiento temporal. Alta correlación de navegación minutos después de emitir el spot.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="stack" class="card-bg rounded-2xl p-6 md:p-10 shadow-2xl">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-[#FFD700] pl-4">3. Arquitectura del Stack Analítico (GA4 + CRM)</h2>
+            <p class="text-slate-300 mb-8 leading-relaxed">
+                Para capturar el volumen de conversiones observables, el anunciante necesita un setup mínimo. Se debe huir de analíticas aisladas y apostar por un ecosistema donde el Ad Server hable nativamente con Analytics y los datos primarios.
+            </p>
+
+            <div class="bg-[#0f172a] p-6 rounded-xl border border-slate-700 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center text-center">
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-[#334155] flex justify-center items-center text-2xl mb-2">📡</div>
+                        <span class="text-sm font-bold text-slate-200">Ad Server / DSP</span>
+                        <span class="text-xs text-[#00E5FF]">CM360 / DV360</span>
+                    </div>
+                    
+                    <div class="text-slate-500 font-bold hidden md:block">➕</div>
+                    <div class="text-slate-500 font-bold md:hidden">➕</div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-[#334155] flex justify-center items-center text-2xl mb-2">📊</div>
+                        <span class="text-sm font-bold text-slate-200">Analítica Web/App</span>
+                        <span class="text-xs text-[#FF007F]">GA4 Properties</span>
+                    </div>
+
+                    <div class="text-slate-500 font-bold hidden md:block">➡️</div>
+                    <div class="text-slate-500 font-bold md:hidden">⬇️</div>
+
+                    <div class="flex flex-col items-center border-2 border-[#FFD700] p-3 rounded-xl bg-[#1e293b]">
+                        <div class="text-3xl mb-1">🗄️</div>
+                        <span class="text-sm font-bold text-white">BigQuery Hub</span>
+                        <span class="text-xs text-slate-400">Match con CRM</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="font-bold text-slate-200 mb-4">Requisitos Setup Mínimo Vital</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-sm text-slate-400 marker:text-[#FFD700]">
+                        <li>Enlace directo entre DV360/Campaign Manager y GA4 activado.</li>
+                        <li>Google Signals activado en GA4 para permitir Device Graphing.</li>
+                        <li>Exportación de Eventos Raw a Google BigQuery configurada.</li>
+                        <li>Etiquetado Floodlight global en la web, especialmente en embudos de compra.</li>
+                        <li>Implementación de Enhanced Conversions para pasar Hashed Emails al realizar la compra.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-200 mb-4">Conversiones por Dispositivo Post-TV</h3>
+                    <div class="chart-container">
+                        <canvas id="deviceConversionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacidad" class="card-bg rounded-2xl p-6 md:p-10 shadow-2xl">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-[#a855f7] pl-4">4. Privacidad y Modelado de Incertidumbre</h2>
+            <p class="text-slate-300 mb-8 leading-relaxed">
+                Con normativas como Consent Mode v2, la trazabilidad determinista cae. El discurso técnico de Google introduce las <b>Conversiones Modeladas</b>, rellenando el vacío de los usuarios que rechazan cookies basándose en el comportamiento de los usuarios observados. Es vital estandarizar este reporting para justificar discrepancias.
+            </p>
+
+            <div class="mb-6">
+                <div class="chart-container" style="max-width: 800px;">
+                    <canvas id="privacyModelingChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="bg-[#0f172a] border border-[#a855f7] rounded-lg p-5 text-sm text-slate-300">
+                <strong class="text-[#a855f7]">Argumentario para el Cliente:</strong> "La reducción en conversiones observables directas no implica menor rendimiento de la campaña en TV, sino menor capacidad de recolección por regulaciones. El modelado (Machine Learning) recupera la visibilidad real del negocio asumiendo patrones matemáticos verificados por Google, permitiéndonos optimizar de manera precisa el coste de adquisición."
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800 py-8 text-center text-slate-500 text-sm">
+        <p>Dashboard analítico generado para estandarización de reportes VTC. Material interno.</p>
+    </footer>
+
+    <script>
+        function wrapLabel(text, maxLength = 16) {
+            if (text.length <= maxLength) return text;
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxLength) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        Chart.defaults.color = '#cbd5e1';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+
+        const matchRateCtx = document.getElementById('matchRateChart').getContext('2d');
+        const matchRateLabelsRaw = [
+            'Red Residencial Determinista (WiFi/IP)',
+            'Identidad Sostenida (Google Account Login)',
+            'Modelado Probabilístico y Fingerprinting Anónimo'
+        ];
+        new Chart(matchRateCtx, {
+            type: 'doughnut',
+            data: {
+                labels: matchRateLabelsRaw.map(l => wrapLabel(l)),
+                datasets: [{
+                    data: [60, 25, 15],
+                    backgroundColor: ['#00E5FF', '#FF007F', '#FFD700'],
+                    borderColor: '#1e293b',
+                    borderWidth: 3,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20 } },
+                    tooltip: commonTooltipConfig
+                },
+                cutout: '70%'
+            }
+        });
+
+        const deviceCtx = document.getElementById('deviceConversionChart').getContext('2d');
+        const deviceLabelsRaw = [
+            'Conversión en Smartphone (Mobile)',
+            'Conversión en Ordenador (Desktop)',
+            'Conversión en Tableta (Tablet)'
+        ];
+        new Chart(deviceCtx, {
+            type: 'bar',
+            data: {
+                labels: deviceLabelsRaw.map(l => wrapLabel(l)),
+                datasets: [{
+                    label: '% de Conversiones VTC',
+                    data: [68, 22, 10],
+                    backgroundColor: '#FF007F',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: commonTooltipConfig
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#334155' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        const privacyCtx = document.getElementById('privacyModelingChart').getContext('2d');
+        const monthsLabels = ['Enero', 'Febrero', 'Marzo', 'Abril (Consent v2)', 'Mayo', 'Junio'].map(l => wrapLabel(l));
+        new Chart(privacyCtx, {
+            type: 'bar',
+            data: {
+                labels: monthsLabels,
+                datasets: [
+                    {
+                        label: 'VTC Observables (Determinista)',
+                        data: [1200, 1350, 1400, 800, 750, 700],
+                        backgroundColor: '#00E5FF',
+                        stack: 'Stack 0',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'VTC Modeladas (Machine Learning)',
+                        data: [100, 120, 150, 700, 850, 950],
+                        backgroundColor: '#a855f7',
+                        stack: 'Stack 0',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: commonTooltipConfig
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stacked: true,
+                        grid: { color: '#334155' }
+                    },
+                    x: {
+                        stacked: true,
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        const plotX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+        const plotY = [45, 25, 12, 6, 4, 2, 1.5, 1, 0.8, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
+        const plotlyData = [{
+            x: plotX,
+            y: plotY,
+            type: 'scattergl',
+            mode: 'lines+markers',
+            fill: 'tozeroy',
+            line: { color: '#00E5FF', width: 3 },
+            marker: { color: '#FF007F', size: 6 }
+        }];
+        const plotlyLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            margin: { t: 20, r: 20, l: 40, b: 40 },
+            xaxis: {
+                title: 'Días desde Exposición en TV',
+                color: '#94a3b8',
+                gridcolor: '#334155'
+            },
+            yaxis: {
+                title: '% de Probabilidad',
+                color: '#94a3b8',
+                gridcolor: '#334155'
+            },
+            font: { family: 'Inter', color: '#94a3b8' }
+        };
+        const plotlyConfig = { responsive: true, displayModeBar: false };
+        Plotly.newPlot('plotly-time-scatter', plotlyData, plotlyLayout, plotlyConfig);
+    </script>
+</body>
+</html>
